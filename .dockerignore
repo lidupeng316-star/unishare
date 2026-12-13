@@ -1,0 +1,7 @@
+.git
+data
+dist
+android
+.github
+__pycache__
+*.md
