@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+dist/
+build/
+*.spec.bak
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.keystore
+.DS_Store
+
+# 生成的图标（scripts/make_icons.py 生成，不进仓库）
+assets/icons/*.png
+assets/unishare-256.png
+assets/unishare.ico
+android/app/src/main/res/mipmap-xxxhdpi/*.png
