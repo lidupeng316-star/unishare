@@ -1,0 +1,16 @@
+services:
+  unishare:
+    build: .
+    container_name: unishare
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+    environment:
+      # 可选：访问锁密码（公网部署务必设置；留空则无密码）
+      UNISHARE_PASSWORD: "${UNISHARE_PASSWORD:-}"
+      # 可选：富途 OpenAPI 密钥（指数估值日频数据；不填自动降级到蛋卷源）
+      FUTU_APP_KEY: "${FUTU_APP_KEY:-}"
+      FUTU_ED25519_PRIVKEY_B64: "${FUTU_ED25519_PRIVKEY_B64:-}"
+      TZ: Asia/Shanghai
+    restart: unless-stopped
