@@ -1,0 +1,84 @@
+name: Release
+
+# 打 tag（如 v1.0.0）时构建 Windows 桌面版与 Android APK，
+# 并把产物上传到该 tag 的 GitHub Release。
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows 桌面版
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller pillow
+          python scripts/make_icons.py
+      - name: PyInstaller 打包
+        run: python -m PyInstaller packaging/windows/unishare.spec --noconfirm
+      - name: 压缩产物
+        shell: pwsh
+        run: Compress-Archive -Path dist/UniShare -DestinationPath UniShare-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UniShare-windows
+          path: UniShare-windows.zip
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: 安装 SDK 组件
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 生成图标
+        run: |
+          python -m pip install pillow
+          python scripts/make_icons.py
+      - name: 构建 APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - name: 重命名产物
+        run: cp android/app/build/outputs/apk/release/app-release.apk UniShare-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UniShare-android
+          path: UniShare-android.apk
+
+  publish:
+    name: 发布到 Release
+    needs: [windows, android]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            UniShare-windows.zip
+            UniShare-android.apk
+          generate_release_notes: true
