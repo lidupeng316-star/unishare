@@ -1,0 +1,29 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.unishare.app"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.unishare.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // 未配置签名密钥时用 debug 签名，保证 CI 能直接产出可安装 APK；
+            // 正式分发请换成自己的 keystore（见 android/README.md）。
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
